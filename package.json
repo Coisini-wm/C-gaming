@@ -1,0 +1,24 @@
+{
+  "name": "pvz-duel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "植物大战僵尸卡牌 ban/pick 双人 5v5 联机对战",
+  "scripts": {
+    "start": "node server/index.js",
+    "sim": "node tools/simtest.js",
+    "e2e": "node tools/e2e.js",
+    "serve": "node server/index.js",
+    "start:prod": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

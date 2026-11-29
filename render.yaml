@@ -1,0 +1,15 @@
+# Render Blueprint：在 Render 里 New > Blueprint，选这个仓库即可一键部署
+# 免费实例 15 分钟无流量会休眠，首次访问约 30~60 秒冷启动；WebSocket 正常支持。
+services:
+  - type: web
+    name: pvz-duel
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node server/index.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

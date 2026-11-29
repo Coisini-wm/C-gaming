@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>植物大战僵尸 · 卡牌对决</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌻</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 大厅 ============ -->
+  <section id="screen-lobby" class="screen active">
+    <header class="hero">
+      <div class="hero-badge">2 人联机 · 17 步选秀 · 自动对战</div>
+      <h1><span class="leaf">🌻</span> 植物大战僵尸 <em>卡牌对决</em></h1>
+      <p class="hero-sub">禁掉对面的核心，凑出自己的五人小队，然后看它们把对面打成 lawnmower 的燃料。</p>
+    </header>
+
+    <div class="lobby-grid">
+      <div class="panel">
+        <label class="field">
+          <span>你的名字</span>
+          <input id="name-input" maxlength="12" placeholder="园丁" autocomplete="off" />
+        </label>
+        <div class="btn-row">
+          <button id="btn-create" class="btn primary">创建房间（蓝方）</button>
+          <button id="btn-solo" class="btn ghost">单人打电脑</button>
+        </div>
+        <div class="sep"><span>或者加入好友（红方）</span></div>
+        <div class="join-row">
+          <input id="code-input" maxlength="4" placeholder="房间号" autocomplete="off" spellcheck="false" />
+          <button id="btn-join" class="btn">加入</button>
+        </div>
+        <p id="lobby-msg" class="msg"></p>
+      </div>
+
+      <div class="panel rules">
+        <h3>怎么玩</h3>
+        <ol>
+          <li><b>选秀</b>：17 个固定步骤，蓝红轮流 ban/pick，轮到你才能操作。</li>
+          <li><b>不能重复</b>：双方禁掉和选走的卡，这一局谁都不能再用（没有镜像对局）。</li>
+          <li><b>阳光预算</b>：5 张卡合计不超过 <b id="budget-text">900</b> 阳光，越贵越强但要挤掉队友。</li>
+          <li><b>开战</b>：5v5 自动沙盒对战，不用操作，赢了算你阵容搭得好。</li>
+        </ol>
+        <p class="hint">克制关系照着原版走：火焰烧冰系、爆炸破护甲、魔法穿铁、投手打飞行。</p>
+      </div>
+    </div>
+
+    <div class="pool-preview">
+      <div class="pool-title">卡池 <span id="pool-count"></span></div>
+      <div id="pool-strip" class="pool-strip"></div>
+    </div>
+  </section>
+
+  <!-- ============ 房间等待 ============ -->
+  <section id="screen-room" class="screen">
+    <div class="panel center-panel">
+      <div class="room-label">房间号</div>
+      <div class="room-code" id="room-code">----</div>
+      <button id="btn-copy" class="btn tiny">复制邀请链接</button>
+      <div class="matchup">
+        <div class="slot ready" id="slot-a">…</div>
+        <div class="vs">VS</div>
+        <div class="slot" id="slot-b">等待对手…</div>
+      </div>
+      <button id="btn-start" class="btn primary big" disabled>等对手进来</button>
+      <p id="room-msg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ============ 选秀 ============ -->
+  <section id="screen-draft" class="screen">
+    <div class="draft-top">
+      <div class="phase-box">
+        <div class="phase-name" id="phase-name">选秀</div>
+        <div class="phase-sub" id="phase-sub">第 1 / 17 步</div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-bar"><i id="timer-fill"></i></div>
+        <div class="timer-num" id="timer-num">15s</div>
+      </div>
+      <div class="sun-box">
+        <div class="sun-label">你的剩余阳光</div>
+        <div class="sun-val" id="sun-val">900</div>
+      </div>
+    </div>
+
+    <div class="order-strip" id="order-strip"></div>
+
+    <div class="draft-layout">
+      <aside class="team-panel blue" id="panel-a">
+        <div class="team-head">
+          <span class="dot"></span><b id="name-a">蓝方</b><span class="tag" id="tag-a"></span>
+        </div>
+        <div class="slots-label">禁用 <span id="bancount-a">0/5</span></div>
+        <div class="slots" id="bans-a"></div>
+        <div class="slots-label">阵容 <span id="pickcount-a">0/5</span></div>
+        <div class="slots picks" id="picks-a"></div>
+        <div class="sunline" id="sun-a">900 阳光</div>
+      </aside>
+
+      <div class="draft-center">
+        <div id="draft-board" class="draft-board"></div>
+        <div class="draft-bottom">
+          <div class="pending" id="pending">点卡牌进行选择</div>
+          <button id="btn-confirm" class="btn primary" disabled>确认</button>
+        </div>
+      </div>
+
+      <aside class="team-panel red" id="panel-b">
+        <div class="team-head">
+          <span class="dot"></span><b id="name-b">红方</b><span class="tag" id="tag-b"></span>
+        </div>
+        <div class="slots-label">禁用 <span id="bancount-b">0/5</span></div>
+        <div class="slots" id="bans-b"></div>
+        <div class="slots-label">阵容 <span id="pickcount-b">0/5</span></div>
+        <div class="slots picks" id="picks-b"></div>
+        <div class="sunline" id="sun-b">900 阳光</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 战斗 ============ -->
+  <section id="screen-battle" class="screen">
+    <div class="battle-head">
+      <div class="team mine" id="team-a"></div>
+      <div class="battle-clock">
+        <div class="clock" id="battle-clock">0.0s</div>
+        <div class="clock-sub">5v5 自动对战</div>
+      </div>
+      <div class="team theirs" id="team-b"></div>
+    </div>
+    <div class="field-wrap">
+      <canvas id="field" width="1000" height="560"></canvas>
+      <div class="countdown" id="countdown"></div>
+      <div class="kill-feed" id="kill-feed"></div>
+    </div>
+  </section>
+
+  <!-- ============ 结算 ============ -->
+  <section id="screen-result" class="screen">
+    <div class="result-banner" id="result-banner">胜利</div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-grid">
+      <div class="panel">
+        <h3 id="result-title-a">蓝方</h3>
+        <div id="result-a" class="stat-list"></div>
+      </div>
+      <div class="panel">
+        <h3 id="result-title-b">红方</h3>
+        <div id="result-b" class="stat-list"></div>
+      </div>
+    </div>
+    <div class="btn-row center">
+      <button id="btn-rematch" class="btn primary">再来一局</button>
+      <button id="btn-home" class="btn ghost">回大厅</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>PvZ 卡牌对决 · 服务端权威模拟 · 数值参考原版阳光/冷却并做平衡标定</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

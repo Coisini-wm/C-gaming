@@ -1,0 +1,7 @@
+node_modules
+.pnpm-store
+bin/cloudflared.exe
+logs
+docs/screenshots
+.git
+*.log
